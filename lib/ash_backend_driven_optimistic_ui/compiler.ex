@@ -9,7 +9,8 @@ defmodule AshBackendDrivenOptimisticUi.Compiler do
   payload of the pushed event a reaction answers.
 
   Standard operators: `+ - * /` (and unary `-`), `== != < > <= >=`, `cat`
-  (from `<>`, nested ones flattened), `in`, `and`, `or`, `!` (from `not`), `if`; `is_nil(x)` becomes
+  (from `<>`, nested ones flattened), `in`, `and`, `or`, `!` (from `not`, after a `!= null` check when the operand is an attribute, argument or context value, as Ash
+  gives nil for `not nil`), `if`; `is_nil(x)` becomes
   `x == nil`; `has_arg(:name)` becomes `has`, true when the input carries the
   key, even with a null value, so a rule can leave alone a field the caller
   did not send.
@@ -163,6 +164,13 @@ defmodule AshBackendDrivenOptimisticUi.Compiler do
 
   defp node(%BooleanExpression{op: operator} = expression, context) do
     operation(Atom.to_string(operator), flatten(expression, operator), context)
+  end
+
+  # In Ash `not nil` is nil, which is falsy; JSON Logic would say `!null` is true.
+  defp node(%Not{expression: expression}, context) when is_struct(expression, Ref) or is_tuple(expression) do
+    with {:ok, compiled} <- node(expression, context) do
+      {:ok, %{"and" => [%{"!=" => [compiled, nil]}, %{"!" => [compiled]}]}}
+    end
   end
 
   defp node(%Not{expression: expression}, context), do: operation("!", [expression], context)

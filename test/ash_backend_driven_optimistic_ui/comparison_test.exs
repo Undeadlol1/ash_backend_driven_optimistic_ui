@@ -109,6 +109,12 @@ defmodule AshBackendDrivenOptimisticUi.ComparisonTest do
       assert optimistic(ComparisonResource, :score_equals_limit, thing(%{score: 3, limit: 3}), %{}).verdict == "yes"
     end
 
+    test "THEN not of a nil attribute is false, as in Ash" do
+      assert optimistic(ComparisonResource, :not_done, thing(%{}), %{}).verdict == "no"
+      assert optimistic(ComparisonResource, :not_done, thing(%{done: false}), %{}).verdict == "yes"
+      assert optimistic(ComparisonResource, :not_done, thing(%{done: true}), %{}).verdict == "no"
+    end
+
     test "THEN in against a nil attribute is false, as in Ash" do
       assert optimistic(ComparisonResource, :score_in_list, thing(%{}), %{}).verdict == "no"
       assert optimistic(ComparisonResource, :score_in_list, thing(%{score: 2}), %{}).verdict == "yes"

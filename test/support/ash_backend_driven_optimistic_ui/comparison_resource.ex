@@ -27,6 +27,7 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
     optimistic :amount_differs_from_five
     optimistic :amount_equals_other
     optimistic :amount_in_list
+    optimistic :not_done
     optimistic :score_over_five
     optimistic :score_differs_from_five
     optimistic :score_equals_limit
@@ -40,7 +41,7 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
   end
 
   actions do
-    defaults [:read, create: [:name, :born_on, :amount, :other_amount, :score, :limit, :at, :at_sec]]
+    defaults [:read, create: [:done, :name, :born_on, :amount, :other_amount, :score, :limit, :at, :at_sec]]
 
     update :text_before_m do
       require_atomic? false
@@ -81,6 +82,11 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
     update :amount_in_list do
       require_atomic? false
       change atomic_update(:verdict, expr(if(amount in [5, 6], do: "yes", else: "no")))
+    end
+
+    update :not_done do
+      require_atomic? false
+      change atomic_update(:verdict, expr(if(not done, do: "yes", else: "no")))
     end
 
     update :score_over_five do
@@ -157,6 +163,7 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
     attribute :amount, :decimal, public?: true
     attribute :other_amount, :decimal, public?: true
     attribute :score, :integer, public?: true
+    attribute :done, :boolean, public?: true
     attribute :limit, :integer, public?: true
     attribute :at, :utc_datetime_usec, public?: true
     attribute :at_sec, :utc_datetime, public?: true

@@ -24,7 +24,12 @@ defmodule AshBackendDrivenOptimisticUi.DocsExampleTest do
       assert rule == %{
                "effects" => [
                  %{
-                   "where" => %{"!" => [%{"var" => "record.done"}]},
+                   "where" => %{
+                     "and" => [
+                       %{"!=" => [%{"var" => "record.done"}, nil]},
+                       %{"!" => [%{"var" => "record.done"}]}
+                     ]
+                   },
                    "effects" => [
                      %{"set" => %{"done" => true}, "source" => "declared"},
                      %{

@@ -19,7 +19,10 @@ The `:rules` action of `AshBackendDrivenOptimisticUi.RuleSet` returns:
     "todo.complete": {
       "effects": [
         {
-          "where": {"!": [{"var": "record.done"}]},
+          "where": {"and": [
+            {"!=": [{"var": "record.done"}, null]},
+            {"!": [{"var": "record.done"}]}
+          ]},
           "effects": [
             {"set": {"done": true}, "source": "declared"},
             {"push": {"event": "xp_awarded", "payload": {

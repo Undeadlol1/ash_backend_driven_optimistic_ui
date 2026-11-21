@@ -81,6 +81,11 @@ defmodule AshBackendDrivenOptimisticUi.CompilerTest do
                {:ok, %{"<" => [%{"+" => [record(:score)]}, %{"+" => [record(:amount)]}]}}
     end
 
+    test "THEN not of an attribute is false when the attribute is nil" do
+      assert Compiler.compile(expr(not a)) ==
+               {:ok, %{"and" => [%{"!=" => [record(:a), nil]}, %{"!" => [record(:a)]}]}}
+    end
+
     test "THEN a decimal on either side of ==, != or in is cast to a number, a nil guard is not" do
       opts = [resource: ComparisonResource, action: :born_before_cutoff]
       amount = %{"+" => [record(:amount)]}
@@ -214,8 +219,8 @@ defmodule AshBackendDrivenOptimisticUi.CompilerTest do
                {:ok, %{"and" => [record(:a), %{"or" => [record(:b), record(:c)]}]}}
     end
 
-    test "THEN not becomes !" do
-      assert Compiler.compile(expr(not a)) == {:ok, %{"!" => [record(:a)]}}
+    test "THEN not of a comparison becomes !" do
+      assert Compiler.compile(expr(not (a == 1))) == {:ok, %{"!" => [%{"==" => [record(:a), 1]}]}}
     end
   end
 

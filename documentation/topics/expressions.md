@@ -35,7 +35,7 @@ resource.
 | `< > <= >=` | the same, each side that is not a number literal cast to a number with `+`, unless a side is text or a date (then no cast) |
 | `a <> b` | `cat` (nested ones become one), each part that is not a text literal wrapped in `to_string` |
 | `x in list` | `in`, after the same null check and the same decimal cast, of each list member too |
-| `and`, `or`, `not` | `and`, `or`, `!` |
+| `and`, `or`, `not` | `and`, `or`, `!`; `not` of an attribute, argument or context value is false when it is nil, as in Ash |
 | `if(cond, then: a, else: b)` | `if` |
 | `is_nil(x)` | `x == nil` |
 | `abs(x)`, `round(x)`, `round(x, places)`, `to_string(x)`, `now()` | custom operations the client must add |
