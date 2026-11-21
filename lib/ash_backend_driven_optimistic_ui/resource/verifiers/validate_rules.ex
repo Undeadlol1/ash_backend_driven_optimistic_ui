@@ -34,6 +34,7 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRules do
   alias AshBackendDrivenOptimisticUi.Effect.Set
   alias AshBackendDrivenOptimisticUi.Effect.Where
   alias AshBackendDrivenOptimisticUi.NotOptimistic
+  alias AshBackendDrivenOptimisticUi.PushId
   alias AshBackendDrivenOptimisticUi.Reaction
   alias AshBackendDrivenOptimisticUi.Rule
   alias Spark.Dsl.Verifier
@@ -45,9 +46,29 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRules do
   def verify(dsl_state) do
     entities = Verifier.get_entities(dsl_state, [:optimistic_ui])
 
-    entities
-    |> Enum.map(&entity_result(dsl_state, entities, &1))
-    |> Enum.find(:ok, &match?({:error, _reason}, &1))
+    case entities |> Enum.map(&entity_result(dsl_state, entities, &1)) |> Enum.find(&match?({:error, _reason}, &1)) do
+      nil -> push_id_result(dsl_state)
+      error -> error
+    end
+  end
+
+  # A push id is `<type>:<id>:<updated_at>:...`, so a resource that pushes with one needs both attributes.
+  defp push_id_result(dsl_state) do
+    pushed = for {event, label} <- PushId.declared(dsl_state), do: "#{event} (#{label})"
+    missing = Enum.reject([:id, :updated_at], &Info.attribute(dsl_state, &1))
+
+    if pushed == [] or missing == [] do
+      :ok
+    else
+      {:error,
+       dsl_error(
+         dsl_state,
+         [:optimistic_ui],
+         "pushes #{Enum.join(pushed, ", ")} carry an id built from the record's id and updated_at, " <>
+           "but #{inspect(Verifier.get_persisted(dsl_state, :module))} has no #{Enum.map_join(missing, " or ", &inspect/1)} attribute; " <>
+           "add `update_timestamp :updated_at` (and an `id`) to its attributes"
+       )}
+    end
   end
 
   defp entity_result(dsl_state, entities, entity) do
