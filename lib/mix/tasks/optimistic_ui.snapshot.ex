@@ -20,8 +20,31 @@ defmodule Mix.Tasks.OptimisticUi.Snapshot do
   def run(args) do
     {opts, _rest, _invalid} = OptionParser.parse(args, switches: [update: :boolean, dir: :string])
     Mix.Task.run("app.config")
+    check_config!()
 
     sync(Registry.rules()["rules"], opts[:dir] || Snapshot.dir(), opts[:update] == true)
+  end
+
+  # With no domains configured there are no rules, and `--update` would delete every snapshot.
+  defp check_config! do
+    otp_app = Application.get_env(:ash_backend_driven_optimistic_ui, :otp_app)
+
+    cond do
+      is_nil(otp_app) ->
+        Mix.raise(
+          "No rules: :otp_app is not set. Add to config/config.exs: " <>
+            "config :ash_backend_driven_optimistic_ui, otp_app: :my_app"
+        )
+
+      Registry.app_domains() == [] ->
+        Mix.raise(
+          "No rules: #{inspect(otp_app)} has no :ash_domains. Add to config/config.exs: " <>
+            "config #{inspect(otp_app)}, ash_domains: [MyApp.Domain]"
+        )
+
+      true ->
+        :ok
+    end
   end
 
   @doc "Writes (`update?`) or checks the snapshots of `rules` in `dir`; raises when a check finds drift."

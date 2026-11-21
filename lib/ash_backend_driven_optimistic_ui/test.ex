@@ -50,6 +50,7 @@ defmodule AshBackendDrivenOptimisticUi.Test do
   @doc "Fails unless every rule of the app has its committed snapshot, unchanged, and no snapshot file is left without a rule."
   def assert_snapshots_current(opts \\ []) do
     dir = Snapshot.dir(opts)
+    check_config!()
     drift = Snapshot.drift(Registry.rules()["rules"], dir)
 
     if drift != %{missing: [], changed: [], stale: []} do
@@ -57,6 +58,26 @@ defmodule AshBackendDrivenOptimisticUi.Test do
     end
 
     :ok
+  end
+
+  # With no domains configured the app has no rules, and every snapshot check would pass over nothing.
+  defp check_config! do
+    otp_app = Application.get_env(:ash_backend_driven_optimistic_ui, :otp_app)
+
+    cond do
+      is_nil(otp_app) ->
+        raise ArgumentError,
+              "no rules to check: :otp_app is not set. Add to config/config.exs: " <>
+                "config :ash_backend_driven_optimistic_ui, otp_app: :my_app"
+
+      Registry.app_domains() == [] ->
+        raise ArgumentError,
+              "no rules to check: #{inspect(otp_app)} has no :ash_domains. Add to config/config.exs: " <>
+                "config #{inspect(otp_app)}, ash_domains: [MyApp.Domain]"
+
+      true ->
+        :ok
+    end
   end
 
   defp drift_message(drift, dir) do
