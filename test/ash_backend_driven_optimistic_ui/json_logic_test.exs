@@ -25,6 +25,15 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogicTest do
       assert JsonLogic.run(%{"var" => "record.missing.deeper"}, @data) == nil
     end
 
+    test "WHEN a list is indexed THEN only canonical non-negative index text finds an element, as in json-logic-js" do
+      assert JsonLogic.run(%{"var" => "record.tags.0"}, @data) == "a"
+      assert JsonLogic.run(%{"var" => "record.tags.1"}, @data) == "b"
+
+      for index <- ["-1", "+1", "01", "-0", "1.0", " 1"] do
+        assert JsonLogic.run(%{"var" => ["record.tags." <> index, "dflt"]}, @data) == "dflt", index
+      end
+    end
+
     test "WHEN has asks for a key whose value is null THEN it is true" do
       assert JsonLogic.run(%{"has" => "record.nothing"}, @data) == true
     end

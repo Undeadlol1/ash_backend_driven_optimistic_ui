@@ -216,7 +216,9 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogic do
   defp fetch(%{} = map, [key | rest]), do: with({:ok, value} <- Map.fetch(map, key), do: fetch(value, rest))
 
   defp fetch(list, [key | rest]) when is_list(list) do
+    # Plain property lookup, as in json-logic-js: only "0", "1", "12"... name an element.
     with {index, ""} <- Integer.parse(key),
+         true <- index >= 0 and Integer.to_string(index) == key,
          {:ok, value} <- Enum.fetch(list, index) do
       fetch(value, rest)
     else
