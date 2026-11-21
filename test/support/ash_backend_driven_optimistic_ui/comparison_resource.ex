@@ -23,6 +23,10 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
     optimistic :born_before_2000
     optimistic :born_before_cutoff
     optimistic :amount_over_five
+    optimistic :amount_equals_five
+    optimistic :amount_differs_from_five
+    optimistic :amount_equals_other
+    optimistic :amount_in_list
     optimistic :score_over_five
     optimistic :score_differs_from_five
     optimistic :score_equals_limit
@@ -36,7 +40,7 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
   end
 
   actions do
-    defaults [:read, create: [:name, :born_on, :amount, :score, :limit, :at, :at_sec]]
+    defaults [:read, create: [:name, :born_on, :amount, :other_amount, :score, :limit, :at, :at_sec]]
 
     update :text_before_m do
       require_atomic? false
@@ -57,6 +61,26 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
     update :amount_over_five do
       require_atomic? false
       change atomic_update(:verdict, expr(if(amount > 5, do: "yes", else: "no")))
+    end
+
+    update :amount_equals_five do
+      require_atomic? false
+      change atomic_update(:verdict, expr(if(amount == 5, do: "yes", else: "no")))
+    end
+
+    update :amount_differs_from_five do
+      require_atomic? false
+      change atomic_update(:verdict, expr(if(amount != 5, do: "yes", else: "no")))
+    end
+
+    update :amount_equals_other do
+      require_atomic? false
+      change atomic_update(:verdict, expr(if(amount == other_amount, do: "yes", else: "no")))
+    end
+
+    update :amount_in_list do
+      require_atomic? false
+      change atomic_update(:verdict, expr(if(amount in [5, 6], do: "yes", else: "no")))
     end
 
     update :score_over_five do
@@ -131,6 +155,7 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.ComparisonResource do
     attribute :name, :string, public?: true
     attribute :born_on, :date, public?: true
     attribute :amount, :decimal, public?: true
+    attribute :other_amount, :decimal, public?: true
     attribute :score, :integer, public?: true
     attribute :limit, :integer, public?: true
     attribute :at, :utc_datetime_usec, public?: true

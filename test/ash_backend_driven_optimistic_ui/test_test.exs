@@ -12,7 +12,8 @@ defmodule AshBackendDrivenOptimisticUi.TestTest do
 
   defp record(attrs), do: SampleResource |> Ash.Changeset.for_create(:create, attrs) |> Ash.create!()
 
-  defp xp_awarded_broadcast(topic), do: %Broadcast{topic: topic, event: "xp_awarded", payload: %{xp_amount: 7}}
+  defp xp_awarded_broadcast(topic),
+    do: %Broadcast{topic: topic, event: "xp_awarded", payload: %{xp_amount: Decimal.new(7)}}
 
   defp broadcast(topic, event, payload), do: %Broadcast{topic: topic, event: event, payload: payload}
 
@@ -64,7 +65,7 @@ defmodule AshBackendDrivenOptimisticUi.TestTest do
     test "THEN each push is listed with its event and evaluated payload" do
       wallet = record(%{total_xp: Decimal.new(5), xp_to_next_level: Decimal.new(100)})
 
-      assert %{pushes: [%{event: "xp_awarded", payload: %{"xp_amount" => 7.0}}]} =
+      assert %{pushes: [%{event: "xp_awarded", payload: %{"xp_amount" => "7"}}]} =
                OptimisticUiTest.rules(
                  SampleResource,
                  :award_xp,

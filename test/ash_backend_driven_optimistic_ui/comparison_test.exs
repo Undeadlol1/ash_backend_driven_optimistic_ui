@@ -45,6 +45,32 @@ defmodule AshBackendDrivenOptimisticUi.ComparisonTest do
     end
   end
 
+  describe "GIVEN a rule that compares a decimal WHEN the real action runs" do
+    test "THEN == with a number literal agrees with Ash, whatever the scale" do
+      assert optimistic(ComparisonResource, :amount_equals_five, thing(%{amount: Decimal.new("5.0")}), %{}).verdict ==
+               "yes"
+
+      assert optimistic(ComparisonResource, :amount_equals_five, thing(%{amount: Decimal.new("5.5")}), %{}).verdict ==
+               "no"
+    end
+
+    test "THEN != with a number literal agrees with Ash" do
+      assert optimistic(ComparisonResource, :amount_differs_from_five, thing(%{amount: Decimal.new("5.0")}), %{}).verdict ==
+               "no"
+    end
+
+    test "THEN == between two decimal attributes of different scale agrees with Ash" do
+      record = thing(%{amount: Decimal.new("5.0"), other_amount: Decimal.new("5")})
+
+      assert optimistic(ComparisonResource, :amount_equals_other, record, %{}).verdict == "yes"
+    end
+
+    test "THEN in a list of numbers agrees with Ash" do
+      assert optimistic(ComparisonResource, :amount_in_list, thing(%{amount: Decimal.new("5.0")}), %{}).verdict ==
+               "yes"
+    end
+  end
+
   describe "GIVEN a rule that compares date-times of different precision WHEN the real action runs" do
     test "THEN a microsecond attribute equal to a second literal counts as equal" do
       assert optimistic(ComparisonResource, :at_from_2020, thing(%{at: ~U[2020-01-01 00:00:00Z]}), %{}).verdict == "yes"

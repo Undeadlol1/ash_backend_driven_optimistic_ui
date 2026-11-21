@@ -23,7 +23,7 @@ defmodule AshBackendDrivenOptimisticUi.Test do
   against that record, the pushed payload (`event`) and the record's own
   `ctx`, and must equal the reloaded record; its pushes are checked on
   `topics:` too. A `ctx:` left out reads the record's own `ctx` field.
-  Returns the real record. Values are compared as the client sees them: JSON, decimals as floats.
+  Returns the real record. Values are sent to the rule as the client holds them: JSON, a decimal as text. A decimal result of the action is compared as a number.
   """
 
   alias Ash.Changeset
@@ -391,7 +391,11 @@ defmodule AshBackendDrivenOptimisticUi.Test do
       |> Enum.map(&String.to_existing_atom/1)
       |> Enum.reject(&Info.attribute(record.__struct__, &1))
 
-    record |> load_computed(computed, actor) |> wire()
+    record = load_computed(record, computed, actor)
+
+    # The client holds a decimal as text, the rule gives a number: compare them as numbers.
+    decimals = for {name, %Decimal{} = value} <- fields(record), into: %{}, do: {to_string(name), Decimal.to_float(value)}
+    Map.merge(wire(record), decimals)
   end
 
   defp load_computed(record, [], _actor), do: record
@@ -399,7 +403,7 @@ defmodule AshBackendDrivenOptimisticUi.Test do
   defp load_computed(record, computed, actor), do: record |> Ash.load(computed, actor: actor) |> ok!()
 
   @doc false
-  def wire(%Decimal{} = decimal), do: Decimal.to_float(decimal)
+  def wire(%Decimal{} = decimal), do: Decimal.to_string(decimal)
 
   def wire(%{__struct__: module} = struct), do: wire_struct(Info.resource?(module), struct)
 
@@ -409,6 +413,12 @@ defmodule AshBackendDrivenOptimisticUi.Test do
   def wire(other), do: other
 
   defp wire_struct(true, record) do
+    wire(fields(record))
+  end
+
+  defp wire_struct(false, struct), do: struct |> Jason.encode!() |> Jason.decode!()
+
+  defp fields(record) do
     resource = record.__struct__
     attributes = Map.new(Info.attributes(resource), &{&1.name, Map.get(record, &1.name)})
 
@@ -419,16 +429,12 @@ defmodule AshBackendDrivenOptimisticUi.Test do
           into: %{},
           do: {name, value}
 
-    wire(
-      Enum.reduce(
-        [loaded, named_values(record.calculations), named_values(record.aggregates)],
-        attributes,
-        &Map.merge(&2, &1)
-      )
+    Enum.reduce(
+      [loaded, named_values(record.calculations), named_values(record.aggregates)],
+      attributes,
+      &Map.merge(&2, &1)
     )
   end
-
-  defp wire_struct(false, struct), do: struct |> Jason.encode!() |> Jason.decode!()
 
   defp named_values(values), do: Map.filter(values, fn {name, _value} -> is_atom(name) end)
 end

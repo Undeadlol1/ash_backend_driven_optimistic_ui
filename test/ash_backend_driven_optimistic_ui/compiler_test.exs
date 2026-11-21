@@ -81,6 +81,34 @@ defmodule AshBackendDrivenOptimisticUi.CompilerTest do
                {:ok, %{"<" => [%{"+" => [record(:score)]}, %{"+" => [record(:amount)]}]}}
     end
 
+    test "THEN a decimal on either side of ==, != or in is cast to a number, a nil guard is not" do
+      opts = [resource: ComparisonResource, action: :born_before_cutoff]
+      amount = %{"+" => [record(:amount)]}
+
+      assert Compiler.compile(expr(amount == 5), opts) ==
+               {:ok, %{"==" => [amount, 5]}}
+
+      assert Compiler.compile(expr(amount == other_amount), opts) ==
+               {:ok,
+                %{
+                  "==" => [amount, %{"+" => [record(:other_amount)]}]
+                }
+                |> then(
+                  &%{
+                    "and" => [
+                      %{"!=" => [record(:amount), nil]},
+                      %{"!=" => [record(:other_amount), nil]},
+                      &1
+                    ]
+                  }
+                )}
+
+      assert {:ok, %{"and" => [_guard, %{"in" => [^amount, [5, 6]]}]}} =
+               Compiler.compile(expr(amount in [5, 6]), opts)
+
+      assert Compiler.compile(expr(is_nil(amount)), opts) == {:ok, %{"==" => [record(:amount), nil]}}
+    end
+
     test "THEN a date-time literal is written in the text form of the attribute it meets" do
       opts = [resource: ComparisonResource, action: :at_since]
 

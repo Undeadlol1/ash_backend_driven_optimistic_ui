@@ -69,7 +69,7 @@ end
 `optimistic` evaluates the rule against the record and the input, runs the
 real action, and fails unless every `set` equals the real record's value. It
 returns the real record. Values are compared the way a client sees them:
-JSON, with decimals as floats.
+JSON, with decimals as text going in and as numbers when compared.
 
 Options:
 

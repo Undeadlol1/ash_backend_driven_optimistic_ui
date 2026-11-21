@@ -19,7 +19,11 @@ defmodule AshBackendDrivenOptimisticUi.Compiler do
   that the sides that are not literals are `!= null` (for `==`, only when
   neither side is a literal).
 
-  Every compared value that is not a number literal is cast to a number with
+  When a side of `==`, `!=` or `in` is a decimal (a Decimal literal, or a decimal attribute, argument,
+  calculation or aggregate, which Ash sends as text, so `"5.0"` is not `"5"`), both sides, and each
+  member of the list, are cast to a number with `+`, except nil.
+
+  Every ordered value that is not a number literal is cast to a number with
   `+`, because Ash sends decimals as text and standard JSON Logic would
   compare two such texts as text (`"10.5" >= "9"` is false). The cast is left
   out when either side is known to be text: a text literal, a date or time
@@ -129,7 +133,7 @@ defmodule AshBackendDrivenOptimisticUi.Compiler do
       to_check = Enum.reject(operands, &literal?/1)
       to_check = if name == :== and length(to_check) < 2, do: [], else: to_check
 
-      equality(name, operands, to_check, context)
+      equality(name, cast_decimals(name, operands, context), to_check, context)
     end
   end
 
@@ -187,6 +191,25 @@ defmodule AshBackendDrivenOptimisticUi.Compiler do
       if checks == [], do: {:ok, comparison}, else: {:ok, %{"and" => checks ++ [comparison]}}
     end
   end
+
+  # A decimal travels as text, and "5.0" is not "5" for `==` or `in`: when a side is a decimal, both are numbers.
+  defp cast_decimals(name, [left, right] = operands, context) do
+    if Enum.any?(operands, &decimal?(&1, context)),
+      do: [cast(left), if(name == :in and not is_list(right), do: right, else: cast(right))],
+      else: operands
+  end
+
+  defp decimal?(operands, context) when is_list(operands), do: Enum.any?(operands, &decimal?(&1, context))
+  defp decimal?(%Decimal{}, _context), do: true
+  defp decimal?(operand, context), do: operand |> field_type(context) |> decimal_type?()
+
+  defp decimal_type?({type, constraints}), do: type |> resolve(constraints) |> elem(0) == Ash.Type.Decimal
+  defp decimal_type?(_unknown), do: false
+
+  # nil stays nil: `+null` would be 0.
+  defp cast(operands) when is_list(operands), do: Enum.map(operands, &cast/1)
+  defp cast(nil), do: nil
+  defp cast(operand), do: as_number(operand)
 
   defp operation(operator, operands, context) do
     with {:ok, compiled} <- compile_all(operands, context), do: {:ok, %{operator => compiled}}
