@@ -201,7 +201,7 @@ defmodule AshBackendDrivenOptimisticUi.TestTest do
     end
 
     test "THEN a snapshot without a rule fails naming it", %{dir: dir} do
-      File.write!(Path.join(dir, "gone_resource.gone.json"), "{}")
+      File.write!(Path.join(dir, "gone_resource.gone.json"), ~s({"effects": [], "reactions": []}))
 
       error =
         assert_raise ExUnit.AssertionError, fn -> assert_snapshots_current(snapshot_dir: dir) end

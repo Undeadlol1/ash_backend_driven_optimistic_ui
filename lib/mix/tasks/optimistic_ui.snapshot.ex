@@ -6,7 +6,7 @@ defmodule Mix.Tasks.OptimisticUi.Snapshot do
   `test/optimistic_ui/__snapshots__`.
 
       mix optimistic_ui.snapshot            # exits non-zero listing missing, changed and stale files
-      mix optimistic_ui.snapshot --update   # writes every rule, deletes files whose rule is gone
+      mix optimistic_ui.snapshot --update   # writes every rule, deletes snapshot files whose rule is gone
 
   `--dir` points at another snapshot directory.
   """

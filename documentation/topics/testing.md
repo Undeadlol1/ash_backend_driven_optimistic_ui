@@ -47,7 +47,7 @@ mix optimistic_ui.snapshot --update
 ```
 
 Read the diff, then commit it. The task rewrites every snapshot and deletes
-files whose rule is gone. `mix optimistic_ui.snapshot` without `--update`
+snapshot files whose rule is gone, and no other file. `mix optimistic_ui.snapshot` without `--update`
 exits non-zero and lists missing, changed and stale files, so it also works
 as a CI check. `--dir` points at another directory.
 

@@ -30,7 +30,7 @@ defmodule AshBackendDrivenOptimisticUi.Snapshot do
     |> Enum.sort()
   end
 
-  @doc "How `dir` differs from `rules`: rules without a file, files whose content differs, files without a rule."
+  @doc "How `dir` differs from `rules`: rules without a file, files whose content differs, snapshot files without a rule (a file that is not a rule snapshot is never stale)."
   @spec drift(%{String.t() => term()}, Path.t()) :: %{
           missing: [String.t()],
           changed: [String.t()],
@@ -44,11 +44,11 @@ defmodule AshBackendDrivenOptimisticUi.Snapshot do
     %{
       missing: missing,
       changed: Enum.reject(existing, &(File.read!(path(dir, &1)) == render(rules[&1]))),
-      stale: on_disk -- existing
+      stale: Enum.filter(on_disk -- existing, &snapshot?(dir, &1))
     }
   end
 
-  @doc "Writes every rule to `dir` and deletes files with no rule; returns the keys written and removed."
+  @doc "Writes every rule to `dir` and deletes snapshot files with no rule, never any other file; returns the keys written and removed."
   @spec write(%{String.t() => term()}, Path.t()) :: %{
           written: [String.t()],
           removed: [String.t()]
@@ -62,6 +62,16 @@ defmodule AshBackendDrivenOptimisticUi.Snapshot do
     Enum.each(rules, fn {key, rule} -> File.write!(path(dir, key), render(rule)) end)
 
     %{written: rules |> Map.keys() |> Enum.sort(), removed: stale}
+  end
+
+  # Only a file holding a rule (`effects` and `reactions`) is ours to call stale; a `package.json` is not.
+  defp snapshot?(dir, key) do
+    with {:ok, text} <- File.read(path(dir, key)),
+         {:ok, %{"effects" => effects, "reactions" => reactions}} <- Jason.decode(text) do
+      is_list(effects) and is_list(reactions)
+    else
+      _not_a_snapshot -> false
+    end
   end
 
   defp sorted(%{} = map) do
