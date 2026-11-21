@@ -55,6 +55,26 @@ defmodule AshBackendDrivenOptimisticUi.PushCollectorTest do
     end
   end
 
+  describe "GIVEN a process that serves two requests" do
+    test "WHEN the first request never drained and a task had pushed for it THEN the second sees nothing of it" do
+      PushCollector.open()
+      Task.await(Task.async(fn -> PushCollector.record("sync", %{"sync_cursor" => "first"}) end))
+
+      PushCollector.open()
+      PushCollector.record("level_up", %{"id" => "second"})
+
+      assert PushCollector.drain() == [%{"event" => "level_up", "payload" => %{"id" => "second"}}]
+    end
+
+    test "WHEN a request is drained THEN a push forwarded to it before is not left in the process" do
+      PushCollector.open()
+      Task.await(Task.async(fn -> PushCollector.record("sync", %{"sync_cursor" => "first"}) end))
+      assert [%{"event" => "sync"}] = PushCollector.drain()
+
+      refute_received {:push_collector, _push}
+    end
+  end
+
   describe "GIVEN a request that sent optimistic ids" do
     test "WHEN nothing was pushed and no id was sent THEN there is nothing to reconcile" do
       PushCollector.open()
