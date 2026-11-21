@@ -9,6 +9,31 @@ defmodule Mix.Tasks.AshBackendDrivenOptimisticUi.InstallTest do
     igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)
   end
 
+  describe "GIVEN a project that already sets pubsub" do
+    setup do
+      project =
+        test_project(
+          files: %{
+            "config/config.exs" => """
+            import Config
+
+            config :ash_backend_driven_optimistic_ui, pubsub: MyApp.OwnPubSub
+            """
+          }
+        )
+
+      %{igniter: install(project)}
+    end
+
+    test "WHEN the installer runs THEN the existing pubsub stays and a notice says so", %{igniter: igniter} do
+      config = source(igniter, "config/config.exs")
+
+      assert config =~ "MyApp.OwnPubSub"
+      refute config =~ "Test.PubSub"
+      assert Enum.any?(igniter.notices, &(&1 =~ "pubsub" and &1 =~ "left as it is"))
+    end
+  end
+
   describe "GIVEN a fresh project" do
     setup do
       %{igniter: install(test_project())}
