@@ -23,6 +23,8 @@ expressions, and the app downloads them when it starts. Then:
    the real notification. The app compares it with its guess and keeps
    the real data. If the guess was right, the user sees nothing change.
 
+![The app sends the save. The server sends the saved todo back. The app swaps its guess for the saved todo. If the guess was right, nothing changes on screen. If the save failed, the row is taken back.](assets/the-server-confirms.svg)
+
 The rules live on the server only. The app runs them; it never owns
 them.
 
