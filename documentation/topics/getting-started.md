@@ -143,14 +143,6 @@ end
 The app shows the "+10 XP" toast right away. When the server sends the
 real one, the app knows it already showed it.
 
-### Say why an action has no rule
-
-```elixir
-not_optimistic :create_from_image, because: :ai_result
-```
-
-For actions whose result the app can't know in advance.
-
 More rules, with explanations, are in [Examples](examples.md).
 
 One thing you still write twice, a `push`'s name and fields:
