@@ -3,6 +3,21 @@
 This page explains what happens between the user's tap and the server's
 answer. For what the library is for, start with the [README](readme.html).
 
+## Without this library
+
+```mermaid
+sequenceDiagram
+    participant App
+    participant Server
+    Note over App: User adds "Buy milk"
+    App->>Server: save "Buy milk"
+    Note over App: nothing on screen yet
+    Server-->>App: saved
+    App->>App: now the row appears
+```
+
+The user waits between the tap and the answer.
+
 ## The idea
 
 The server already tells the app about every change. After a todo is
