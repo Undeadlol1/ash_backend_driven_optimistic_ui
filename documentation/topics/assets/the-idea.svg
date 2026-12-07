@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title>The idea in three screens</title>
-  <desc>The user taps add. The new row appears at once, because the app ran the server's rule. About a second later the server confirms and the real data replaces the guess.</desc>
+  <desc>The user taps Add. The new row appears immediately, before the server answers. About a second later the server confirms, and the screen stays the same.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect x="0.5" y="0.5" width="479" height="235" rx="10" fill="#FFFFFF" stroke="#D3D1C7"/>
+  <rect x="0.5" y="0.5" width="519" height="249" rx="10" fill="#FFFFFF" stroke="#D3D1C7"/>
 
   <g font-size="12">
     <rect x="20" y="20" width="120" height="150" rx="8" fill="#F7F6F2" stroke="#888780"/>
@@ -18,44 +18,45 @@
     <rect x="98" y="136" width="32" height="24" rx="4" fill="#534AB7" stroke="#3C3489" stroke-width="1.5"/>
     <text x="114" y="152" text-anchor="middle" font-weight="600" fill="#FFFFFF">Add</text>
 
-    <line x1="146" y1="95" x2="173" y2="95" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="147" y1="95" x2="192" y2="95" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-    <rect x="180" y="20" width="120" height="150" rx="8" fill="#F7F6F2" stroke="#888780"/>
-    <text x="190" y="40" font-size="13" font-weight="600" fill="#2C2C2A">Todos</text>
-    <rect x="190" y="50" width="100" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
-    <text x="198" y="66" fill="#444441">Walk dog</text>
-    <rect x="190" y="80" width="100" height="24" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-dasharray="4 3"/>
-    <text x="198" y="96" fill="#085041">Buy milk</text>
-    <rect x="190" y="136" width="64" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
-    <text x="196" y="152" fill="#B4B2A9">New todo</text>
-    <rect x="258" y="136" width="32" height="24" rx="4" fill="#F1EFE8" stroke="#B4B2A9"/>
-    <text x="274" y="152" text-anchor="middle" fill="#5F5E5A">Add</text>
+    <rect x="200" y="20" width="120" height="150" rx="8" fill="#F7F6F2" stroke="#888780"/>
+    <text x="210" y="40" font-size="13" font-weight="600" fill="#2C2C2A">Todos</text>
+    <rect x="210" y="50" width="100" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
+    <text x="218" y="66" fill="#444441">Walk dog</text>
+    <rect x="210" y="80" width="100" height="24" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+    <text x="218" y="96" fill="#085041">Buy milk</text>
+    <rect x="210" y="136" width="64" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
+    <text x="216" y="152" fill="#B4B2A9">New todo</text>
+    <rect x="278" y="136" width="32" height="24" rx="4" fill="#F1EFE8" stroke="#B4B2A9"/>
+    <text x="294" y="152" text-anchor="middle" fill="#5F5E5A">Add</text>
 
-    <line x1="306" y1="95" x2="333" y2="95" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="327" y1="95" x2="372" y2="95" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-    <rect x="340" y="20" width="120" height="150" rx="8" fill="#F7F6F2" stroke="#888780"/>
-    <text x="350" y="40" font-size="13" font-weight="600" fill="#2C2C2A">Todos</text>
-    <rect x="350" y="50" width="100" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
-    <text x="358" y="66" fill="#444441">Walk dog</text>
-    <rect x="350" y="80" width="100" height="24" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
-    <text x="358" y="96" fill="#085041">Buy milk</text>
-    <text x="443" y="96" text-anchor="end" fill="#0F6E56">saved</text>
-    <rect x="350" y="136" width="64" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
-    <text x="356" y="152" fill="#B4B2A9">New todo</text>
-    <rect x="418" y="136" width="32" height="24" rx="4" fill="#F1EFE8" stroke="#B4B2A9"/>
-    <text x="434" y="152" text-anchor="middle" fill="#5F5E5A">Add</text>
+    <rect x="380" y="20" width="120" height="150" rx="8" fill="#F7F6F2" stroke="#888780"/>
+    <text x="390" y="40" font-size="13" font-weight="600" fill="#2C2C2A">Todos</text>
+    <rect x="390" y="50" width="100" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
+    <text x="398" y="66" fill="#444441">Walk dog</text>
+    <rect x="390" y="80" width="100" height="24" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+    <text x="398" y="96" fill="#085041">Buy milk</text>
+    <rect x="390" y="136" width="64" height="24" rx="4" fill="#FFFFFF" stroke="#B4B2A9"/>
+    <text x="396" y="152" fill="#B4B2A9">New todo</text>
+    <rect x="458" y="136" width="32" height="24" rx="4" fill="#F1EFE8" stroke="#B4B2A9"/>
+    <text x="474" y="152" text-anchor="middle" fill="#5F5E5A">Add</text>
   </g>
 
   <g text-anchor="middle">
     <g font-size="14" font-weight="600" fill="#2C2C2A">
       <text x="80" y="196">You tap Add</text>
-      <text x="240" y="196">The row appears</text>
-      <text x="400" y="196">The server confirms</text>
+      <text x="260" y="196">The row appears immediately</text>
+      <text x="440" y="196">The server confirms</text>
     </g>
     <g font-size="12" fill="#5F5E5A">
       <text x="80" y="216">0 seconds</text>
-      <text x="240" y="216">still 0 seconds</text>
-      <text x="400" y="216">1 second later</text>
+      <text x="260" y="216">0 seconds</text>
+      <text x="260" y="232">before the server answers</text>
+      <text x="440" y="216">about 1 second later</text>
+      <text x="440" y="232">the screen stays the same</text>
     </g>
   </g>
 </svg>
