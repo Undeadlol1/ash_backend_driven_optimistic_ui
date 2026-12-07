@@ -3,22 +3,9 @@
 This page explains what happens between the user's tap and the server's
 answer. For what the library is for, start with the [README](readme.html).
 
-## Without this library
-
-```mermaid
-sequenceDiagram
-    participant App
-    participant Server
-    Note over App: User adds "Buy milk"
-    App->>Server: save "Buy milk"
-    Note over App: nothing on screen yet
-    Server-->>App: saved
-    App->>App: now the row appears
-```
-
-The user waits between the tap and the answer.
-
 ## The idea
+
+![You tap add. The row is there at once, because the app ran the server's rule. About a second later the server confirms and the real data replaces the guess.](assets/the-idea.svg)
 
 The server already tells the app about every change. After a todo is
 created, an Ash notifier sends "todo created" with the saved todo over
@@ -35,20 +22,6 @@ expressions, and the app downloads them when it starts. Then:
 2. **The notification arrives.** The server finished saving and sent
    the real notification. The app compares it with its guess and keeps
    the real data. If the guess was right, the user sees nothing change.
-
-```mermaid
-sequenceDiagram
-    participant App
-    participant Server
-    App->>Server: on start: get the rules
-    Server-->>App: rules (JSON)
-    Note over App: User adds "Buy milk"
-    App->>App: step 1: run the rule, the row is on screen
-    App->>Server: save "Buy milk"
-    Server->>Server: writes to the database
-    Server-->>App: notification: todo created
-    App->>App: step 2: compare, keep the saved todo
-```
 
 The rules live on the server only. The app runs them; it never owns
 them.

@@ -56,7 +56,7 @@ defmodule AshBackendDrivenOptimisticUi.MixProject do
   defp docs do
     [
       main: "readme",
-      before_closing_body_tag: &before_closing_body_tag/1,
+      assets: %{"documentation/topics/assets" => "assets"},
       source_ref: "v#{@version}",
       extras: [
         {"README.md", title: "Home"},
@@ -119,38 +119,6 @@ defmodule AshBackendDrivenOptimisticUi.MixProject do
   defp description do
     "Ash extension: declare what a write changes, and clients can show it before the server answers."
   end
-
-  # Draws ```mermaid blocks as diagrams.
-  defp before_closing_body_tag(:html) do
-    """
-    <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
-    <script>
-      let initialized = false;
-      window.addEventListener("exdoc:loaded", () => {
-        if (!initialized) {
-          mermaid.initialize({
-            startOnLoad: false,
-            theme: document.body.className.includes("dark") ? "dark" : "default"
-          });
-          initialized = true;
-        }
-        let id = 0;
-        for (const codeEl of document.querySelectorAll("pre code.mermaid")) {
-          const preEl = codeEl.parentElement;
-          const graphEl = document.createElement("div");
-          mermaid.render("mermaid-graph-" + id++, codeEl.textContent).then(({svg, bindFunctions}) => {
-            graphEl.innerHTML = svg;
-            bindFunctions?.(graphEl);
-            preEl.insertAdjacentElement("afterend", graphEl);
-            preEl.remove();
-          });
-        }
-      });
-    </script>
-    """
-  end
-
-  defp before_closing_body_tag(_format), do: ""
 
   defp package do
     [
