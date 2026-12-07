@@ -56,10 +56,16 @@ defmodule AshBackendDrivenOptimisticUi.MixProject do
   defp docs do
     [
       main: "readme",
-      assets: %{"documentation/topics/assets" => "assets"},
+      # One folder, copied twice: the topics link the picture as "assets/...",
+      # the README by its repo path. The "./" only makes the map keys differ.
+      assets: %{
+        "documentation/topics/assets" => "assets",
+        "./documentation/topics/assets" => "documentation/topics/assets"
+      },
       source_ref: "v#{@version}",
       extras: [
         {"README.md", title: "Home"},
+        "documentation/topics/getting-started.md",
         "documentation/topics/how-it-works.md",
         "documentation/topics/on-the-wire.md",
         "documentation/topics/examples.md",

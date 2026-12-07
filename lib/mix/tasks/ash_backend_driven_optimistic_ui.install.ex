@@ -11,7 +11,7 @@ if Code.ensure_loaded?(Igniter) do
     mix igniter.install ash_backend_driven_optimistic_ui
     ```
 
-    Does the setup from the README, and is safe to run again:
+    Does the setup from the Get started guide, and is safe to run again:
 
     * sets `otp_app` and `pubsub` in `config/config.exs`, leaving a `pubsub` that is already set as it is and saying so
     * adds the library to `import_deps` in `.formatter.exs`
