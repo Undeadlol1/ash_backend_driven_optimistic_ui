@@ -12,6 +12,9 @@ defmodule AshBackendDrivenOptimisticUi.PushId do
   (through the record's `ctx.push_ids`, see `for_record/1`) and when the
   notifier really sends it, so the two match by construction.
 
+  A resource that pushes with such an id needs `id` and `updated_at` attributes;
+  without them it fails to compile.
+
   An `optimistic` rule of a create or generic action has no record before the
   write, so its pushes get no id.
   """

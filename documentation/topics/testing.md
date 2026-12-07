@@ -47,7 +47,7 @@ mix optimistic_ui.snapshot --update
 ```
 
 Read the diff, then commit it. The task rewrites every snapshot and deletes
-files whose rule is gone. `mix optimistic_ui.snapshot` without `--update`
+snapshot files whose rule is gone, and no other file. `mix optimistic_ui.snapshot` without `--update`
 exits non-zero and lists missing, changed and stale files, so it also works
 as a CI check. `--dir` points at another directory.
 
@@ -69,7 +69,7 @@ end
 `optimistic` evaluates the rule against the record and the input, runs the
 real action, and fails unless every `set` equals the real record's value. It
 returns the real record. Values are compared the way a client sees them:
-JSON, with decimals as floats.
+JSON, with decimals as text going in and as numbers when compared.
 
 Options:
 

@@ -13,12 +13,14 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogic do
 
   Where JavaScript would produce `NaN`, which JSON cannot carry, this raises
   `ArgumentError` instead: arithmetic (`+ - * / % min max abs round`) accepts
-  only numbers and numeric strings. An unknown operation, or a map holding more
+  only numbers and numeric strings, except the unary `+` (a number cast),
+  which gives NaN, kept as `:nan`, for a value that is not a number. An unknown operation, or a map holding more
   than one operation, raises too. Comparison with `<`, `>`, `<=` and `>=` never
   raises: two texts compare as text, anything else compares as numbers, and a
-  side that is not numeric makes the result `false`.
+  side that is not numeric (or NaN, as `+nil` is) makes the result `false`.
 
-  `cat` prints `nil` as `null` and a whole float without its fraction.
+  `cat` prints `nil` as `null` and a number the way JavaScript's `String(n)` does
+  (`1.0` as `1`, `1.0e-7` as `1e-7`, `1.0e21` as `1e+21`).
   """
 
   @doc "Evaluates `rule` against `data`, a map with string keys."
@@ -69,6 +71,15 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogic do
   defp evaluated("missing", values, data), do: missing(values, data)
   defp evaluated("missing_some", [needed, keys], data), do: missing_some(needed, keys, data)
   defp evaluated(operator, values, _data), do: evaluated(operator, values)
+
+  # A unary `+` is the number cast; what is no number is NaN, which JSON cannot carry, so it stays `:nan`
+  # and every ordering against it is false.
+  defp evaluated("+", [value]) do
+    case parse_number(value) do
+      {:ok, number} -> number
+      :error -> :nan
+    end
+  end
 
   defp evaluated("+", values), do: values |> Enum.map(&number/1) |> Enum.sum()
   defp evaluated("-", [value]), do: -number(value)
@@ -206,7 +217,9 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogic do
   defp fetch(%{} = map, [key | rest]), do: with({:ok, value} <- Map.fetch(map, key), do: fetch(value, rest))
 
   defp fetch(list, [key | rest]) when is_list(list) do
+    # Plain property lookup, as in json-logic-js: only "0", "1", "12"... name an element.
     with {index, ""} <- Integer.parse(key),
+         true <- index >= 0 and Integer.to_string(index) == key,
          {:ok, value} <- Enum.fetch(list, index) do
       fetch(value, rest)
     else
@@ -252,10 +265,48 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogic do
   def truthy?(value), do: value not in [false, nil, 0, 0.0, "", []]
 
   defp text(nil), do: "null"
-  defp text(value) when is_float(value) and value == trunc(value), do: Integer.to_string(trunc(value))
+  defp text(value) when is_number(value), do: number_text(value)
   defp text(value) when is_list(value), do: Enum.map_join(value, ",", &list_item_text/1)
   defp text(%{}), do: "[object Object]"
   defp text(value), do: to_string(value)
+
+  # A number as JavaScript's `String(n)` prints it: shortest round-trip digits, an exponent only below 1e-6 and from 1e21.
+  defp number_text(number) when number == 0, do: "0"
+
+  defp number_text(number) when is_integer(number) and abs(number) < 1_000_000_000_000_000_000_000,
+    do: Integer.to_string(number)
+
+  defp number_text(number) do
+    sign = if number < 0, do: "-", else: ""
+    {digits, point} = number |> abs() |> Kernel.*(1.0) |> Float.to_string() |> digits_and_point()
+    sign <> layout(digits, point, String.length(digits))
+  end
+
+  # The value of `text` is `0.<digits> * 10^point`.
+  defp digits_and_point(text) do
+    [mantissa | exponent] = String.split(text, "e")
+    [whole, fraction] = String.split(mantissa, ".")
+    all = whole <> fraction
+    significant = String.trim_leading(all, "0")
+    leading_zeros = String.length(all) - String.length(significant)
+    shift = exponent |> List.first("0") |> String.to_integer()
+
+    {String.trim_trailing(significant, "0"), String.length(whole) - leading_zeros + shift}
+  end
+
+  defp layout(digits, point, length) when length <= point and point <= 21,
+    do: digits <> String.duplicate("0", point - length)
+
+  defp layout(digits, point, _length) when point > 0 and point <= 21,
+    do: String.slice(digits, 0, point) <> "." <> String.slice(digits, point..-1//1)
+
+  defp layout(digits, point, _length) when point > -6 and point <= 0, do: "0." <> String.duplicate("0", -point) <> digits
+
+  defp layout(digits, point, length) do
+    exponent = point - 1
+    mantissa = if length == 1, do: digits, else: String.first(digits) <> "." <> String.slice(digits, 1..-1//1)
+    mantissa <> "e" <> if(exponent < 0, do: "-", else: "+") <> Integer.to_string(abs(exponent))
+  end
 
   defp list_item_text(nil), do: ""
   defp list_item_text(value), do: text(value)

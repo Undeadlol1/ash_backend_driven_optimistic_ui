@@ -5,7 +5,7 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRules do
   something that is neither an attribute nor a public calculation, an `arg`
   that is neither an argument nor an accepted attribute of the action (or any `arg` inside `on`), an `event` outside
   `on`, a reference to an unknown field, through a relationship, or to the
-  actor.
+  actor, and an expression `AshBackendDrivenOptimisticUi.Compiler` cannot compile.
 
   `insert` is only for a create; `remove` is for any action on a record
   already in the list (a destroy, or an update after which the list no longer
@@ -27,12 +27,14 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRules do
   alias Ash.Query.Not
   alias Ash.Query.Ref
   alias Ash.Resource.Info
+  alias AshBackendDrivenOptimisticUi.Compiler
   alias AshBackendDrivenOptimisticUi.Effect.Insert
   alias AshBackendDrivenOptimisticUi.Effect.Push
   alias AshBackendDrivenOptimisticUi.Effect.Remove
   alias AshBackendDrivenOptimisticUi.Effect.Set
   alias AshBackendDrivenOptimisticUi.Effect.Where
   alias AshBackendDrivenOptimisticUi.NotOptimistic
+  alias AshBackendDrivenOptimisticUi.PushId
   alias AshBackendDrivenOptimisticUi.Reaction
   alias AshBackendDrivenOptimisticUi.Rule
   alias Spark.Dsl.Verifier
@@ -44,9 +46,29 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRules do
   def verify(dsl_state) do
     entities = Verifier.get_entities(dsl_state, [:optimistic_ui])
 
-    entities
-    |> Enum.map(&entity_result(dsl_state, entities, &1))
-    |> Enum.find(:ok, &match?({:error, _reason}, &1))
+    case entities |> Enum.map(&entity_result(dsl_state, entities, &1)) |> Enum.find(&match?({:error, _reason}, &1)) do
+      nil -> push_id_result(dsl_state)
+      error -> error
+    end
+  end
+
+  # A push id is `<type>:<id>:<updated_at>:...`, so a resource that pushes with one needs both attributes.
+  defp push_id_result(dsl_state) do
+    pushed = for {event, label} <- PushId.declared(dsl_state), do: "#{event} (#{label})"
+    missing = Enum.reject([:id, :updated_at], &Info.attribute(dsl_state, &1))
+
+    if pushed == [] or missing == [] do
+      :ok
+    else
+      {:error,
+       dsl_error(
+         dsl_state,
+         [:optimistic_ui],
+         "pushes #{Enum.join(pushed, ", ")} carry an id built from the record's id and updated_at, " <>
+           "but #{inspect(Verifier.get_persisted(dsl_state, :module))} has no #{Enum.map_join(missing, " or ", &inspect/1)} attribute; " <>
+           "add `update_timestamp :updated_at` (and an `id`) to its attributes"
+       )}
+    end
   end
 
   defp entity_result(dsl_state, entities, entity) do
@@ -186,8 +208,25 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRules do
   end
 
   defp expression_problem(dsl_state, expression, arguments) do
-    first_problem(expression, nil, dsl_state, arguments)
+    first_problem(expression, nil, dsl_state, arguments) || compile_problem(dsl_state, expression, arguments)
   end
+
+  defp compile_problem(dsl_state, expression, arguments) do
+    case Compiler.compile(expression, resource: dsl_state, action: action_name(arguments)) do
+      {:ok, _compiled} ->
+        nil
+
+      {:error, {:unsupported, node}} ->
+        "#{trigger_name(arguments)} uses #{inspect(node)}, which the client cannot evaluate " <>
+          "(see AshBackendDrivenOptimisticUi.Compiler)"
+    end
+  end
+
+  defp trigger_name({:action, name, _argument_names}), do: "rule #{inspect(name)}"
+  defp trigger_name(:reaction), do: "this reaction"
+
+  defp action_name({:action, name, _argument_names}), do: name
+  defp action_name(:reaction), do: nil
 
   defp first_problem(node, problem, dsl_state, arguments) do
     problem = problem || node_problem(dsl_state, node, arguments)

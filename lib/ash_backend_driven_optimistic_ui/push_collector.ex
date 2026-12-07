@@ -2,7 +2,7 @@ defmodule AshBackendDrivenOptimisticUi.PushCollector do
   @moduledoc """
   A per-process list of the pushes sent while handling one request.
 
-  `open/0` starts collecting in the calling process, every push sender calls
+  `open/0` starts collecting in the calling process (dropping what an earlier, undrained request left), every push sender calls
   `record/2`, and `drain/0` returns the pushes in send order and stops
   collecting. A push recorded in a process started for the request, such as
   the task Ash runs an action in under a deadline, reaches the collector of
@@ -42,6 +42,8 @@ defmodule AshBackendDrivenOptimisticUi.PushCollector do
 
   @spec open() :: :ok
   def open do
+    # A push forwarded to an earlier request of this process that never drained belongs to no one now.
+    take_forwarded([])
     Process.put(@key, [])
     :ok
   end

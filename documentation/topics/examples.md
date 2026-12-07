@@ -176,15 +176,3 @@ end
   once. It is often a generic action.
 - `insert` is for creates only. `remove` and `edit` are not allowed in a
   create, because the row is not in the list yet.
-
-## An action that is not optimistic
-
-```elixir
-not_optimistic :create_from_image, because: :ai_result
-not_optimistic :sync_contacts, because: :background
-```
-
-Pick the reason that is true: `:ai_result`, `:server_decides`,
-`:background`, `:admin` or `:not_yet`. Clients never see it. Tools read it
-with `AshBackendDrivenOptimisticUi.Info.not_optimistic/1`, so you can list
-which actions have no rule and why.

@@ -28,7 +28,7 @@ defmodule Mix.Tasks.OptimisticUi.SnapshotTest do
     test "WHEN update is on THEN the rules are written and stale files are removed", %{
       tmp_dir: dir
     } do
-      File.write!(Snapshot.path(dir, "gone.rule"), "{}")
+      File.write!(Snapshot.path(dir, "gone.rule"), Snapshot.render(%{"effects" => [], "reactions" => []}))
 
       output = capture_io(fn -> SnapshotTask.sync(@rules, dir, true) end)
 

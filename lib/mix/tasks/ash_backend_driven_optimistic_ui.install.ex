@@ -11,9 +11,9 @@ if Code.ensure_loaded?(Igniter) do
     mix igniter.install ash_backend_driven_optimistic_ui
     ```
 
-    Does the setup from the README, and is safe to run again:
+    Does the setup from the Get started guide, and is safe to run again:
 
-    * sets `otp_app` and `pubsub` in `config/config.exs`
+    * sets `otp_app` and `pubsub` in `config/config.exs`, leaving a `pubsub` that is already set as it is and saying so
     * adds the library to `import_deps` in `.formatter.exs`
 
     A notice then names the two things your app must send to the client.
@@ -31,10 +31,16 @@ if Code.ensure_loaded?(Igniter) do
       }
     end
 
+    defp note_existing(igniter, false), do: igniter
+
+    defp note_existing(igniter, true),
+      do: Igniter.add_notice(igniter, "`pubsub` is already set in config/config.exs, left as it is.")
+
     @impl Igniter.Mix.Task
     def igniter(igniter) do
       app = Igniter.Project.Application.app_name(igniter)
       pubsub = Igniter.Project.Module.module_name(igniter, "PubSub")
+      pubsub_set? = Config.configures_key?(igniter, "config.exs", :ash_backend_driven_optimistic_ui, [:pubsub])
 
       igniter
       |> Config.configure(
@@ -43,12 +49,8 @@ if Code.ensure_loaded?(Igniter) do
         [:otp_app],
         app
       )
-      |> Config.configure(
-        "config.exs",
-        :ash_backend_driven_optimistic_ui,
-        [:pubsub],
-        pubsub
-      )
+      |> Config.configure_new("config.exs", :ash_backend_driven_optimistic_ui, [:pubsub], pubsub)
+      |> note_existing(pubsub_set?)
       |> Igniter.Project.Formatter.import_dep(:ash_backend_driven_optimistic_ui)
       |> Igniter.add_notice("""
       Two things are left for you. Send both to the client, over any transport.

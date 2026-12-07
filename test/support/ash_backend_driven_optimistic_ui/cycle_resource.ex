@@ -25,5 +25,6 @@ defmodule AshBackendDrivenOptimisticUi.TestSupport.CycleResource do
   attributes do
     uuid_primary_key :id
     attribute :balance, :integer, public?: true
+    update_timestamp :updated_at
   end
 end

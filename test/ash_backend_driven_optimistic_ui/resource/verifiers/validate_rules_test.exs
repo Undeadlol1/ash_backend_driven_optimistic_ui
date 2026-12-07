@@ -7,7 +7,7 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRulesTest do
 
   require Spark.Test
 
-  defp define_resource(optimistic_ui_block) do
+  defp define_resource(optimistic_ui_block, timestamps) do
     resource_name = Module.concat(__MODULE__, "Resource#{System.unique_integer([:positive])}")
 
     resource_body =
@@ -26,6 +26,7 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRulesTest do
         attributes do
           uuid_primary_key(:id)
           attribute(:balance, :integer, public?: true)
+          unquote_splicing(timestamps)
         end
 
         relationships do
@@ -67,10 +68,10 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRulesTest do
 
   defp as_written_in_source(node), do: node
 
-  defp verifier_errors(optimistic_ui_block) do
+  defp verifier_errors(optimistic_ui_block, timestamps \\ [quote(do: update_timestamp(:updated_at))]) do
     dsl_errors_result =
       Spark.Test.dsl_errors do
-        define_resource(optimistic_ui_block)
+        define_resource(optimistic_ui_block, timestamps)
       end
 
     Enum.flat_map(dsl_errors_result, fn {_resource, errors} -> errors end)
@@ -323,6 +324,37 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRulesTest do
       assert error.message =~ ~r/event\/1 only works inside `on`/
     end
 
+    test "THEN a push with an id on a resource without updated_at is rejected naming the resource" do
+      block =
+        quote do
+          optimistic_ui do
+            optimistic :spend do
+              push(:spent, price: 1)
+            end
+          end
+        end
+
+      assert [%DslError{path: [:optimistic_ui], message: message}] = verifier_errors(block, [])
+
+      assert message =~ "Resource"
+      assert message =~ "updated_at"
+      assert message =~ "spent"
+      assert verifier_errors(block) == []
+    end
+
+    test "THEN a push of a create has no id and needs no updated_at" do
+      block =
+        quote do
+          optimistic_ui do
+            optimistic :open do
+              push(:opened, price: 1)
+            end
+          end
+        end
+
+      assert verifier_errors(block, []) == []
+    end
+
     test "THEN a push that writes its own id is rejected" do
       error = spend_error(quote(do: push(:spent, id: "spent:1", price: 1)))
 
@@ -452,6 +484,28 @@ defmodule AshBackendDrivenOptimisticUi.Resource.Verifiers.ValidateRulesTest do
       error = spend_error(quote(do: set(:balance, expr(owner.balance))))
 
       assert error.message =~ ~r/cannot follow relationships; expose a calculation/
+    end
+
+    test "THEN a function the client cannot evaluate is rejected, naming the action and the node" do
+      error = spend_error(quote(do: set(:balance, expr(today()))))
+
+      assert error.message =~ "which the client cannot evaluate"
+      assert error.message =~ "today"
+    end
+
+    test "THEN a function the client cannot evaluate inside a reaction is rejected" do
+      assert [%DslError{path: [:optimistic_ui, :on, :tipped], message: message}] =
+               verifier_errors(
+                 quote do
+                   optimistic_ui do
+                     on :tipped do
+                       set(:balance, expr(today()))
+                     end
+                   end
+                 end
+               )
+
+      assert message =~ "today"
     end
 
     test "THEN reading the actor is rejected" do

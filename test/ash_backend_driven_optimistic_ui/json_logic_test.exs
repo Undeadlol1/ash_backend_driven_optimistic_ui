@@ -25,6 +25,44 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogicTest do
       assert JsonLogic.run(%{"var" => "record.missing.deeper"}, @data) == nil
     end
 
+    test "WHEN a list is indexed THEN only canonical non-negative index text finds an element, as in json-logic-js" do
+      assert JsonLogic.run(%{"var" => "record.tags.0"}, @data) == "a"
+      assert JsonLogic.run(%{"var" => "record.tags.1"}, @data) == "b"
+
+      for index <- ["-1", "+1", "01", "-0", "1.0", " 1"] do
+        assert JsonLogic.run(%{"var" => ["record.tags." <> index, "dflt"]}, @data) == "dflt", index
+      end
+    end
+
+    test "WHEN a number is turned into text THEN it reads as JavaScript's String(n)" do
+      table = [
+        {1.0, "1"},
+        {-0.0, "0"},
+        {0, "0"},
+        {100.0, "100"},
+        {-1.5, "-1.5"},
+        {0.1 + 0.2, "0.30000000000000004"},
+        {12_345.678, "12345.678"},
+        {123_456_789.125, "123456789.125"},
+        {-100_000.5, "-100000.5"},
+        {1.0e-5, "0.00001"},
+        {1.0e-6, "0.000001"},
+        {1.0e-7, "1e-7"},
+        {-2.5e-7, "-2.5e-7"},
+        {100_000_000_000_000_000_000.0, "100000000000000000000"},
+        {1.0e21, "1e+21"},
+        {1.5e300, "1.5e+300"},
+        {5.0e-324, "5e-324"},
+        {1.7976931348623157e308, "1.7976931348623157e+308"},
+        {1_000_000_000_000_000_000_000, "1e+21"}
+      ]
+
+      for {number, text} <- table do
+        assert JsonLogic.run(%{"to_string" => [number]}, @data) == text, inspect(number)
+        assert JsonLogic.run(%{"cat" => ["n=", number]}, @data) == "n=" <> text, inspect(number)
+      end
+    end
+
     test "WHEN has asks for a key whose value is null THEN it is true" do
       assert JsonLogic.run(%{"has" => "record.nothing"}, @data) == true
     end
@@ -276,6 +314,20 @@ defmodule AshBackendDrivenOptimisticUi.JsonLogicTest do
 
     test "WHEN a text that is not a number is ordered against a number THEN it is false" do
       assert JsonLogic.run(%{">=" => ["a", 1]}, @data) == false
+    end
+
+    test "WHEN a number cast of a nil or non-numeric value is ordered THEN it is false instead of raising" do
+      for operator <- ["<", ">", "<=", ">="], operand <- [nil, "abc", true] do
+        assert JsonLogic.run(%{operator => [%{"+" => [operand]}, 5]}, @data) == false
+        assert JsonLogic.run(%{operator => [5, %{"+" => [operand]}]}, @data) == false
+      end
+    end
+
+    test "WHEN a compiled Ash comparison meets a nil value THEN it is false, as in Ash" do
+      {:ok, rule} = Compiler.compile(expr(score > 5))
+
+      refute JsonLogic.run(rule, %{"record" => %{"score" => nil}})
+      assert JsonLogic.run(rule, %{"record" => %{"score" => 6}})
     end
 
     test "WHEN the operator is unknown THEN it raises naming the operator" do
