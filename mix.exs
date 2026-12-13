@@ -60,6 +60,7 @@ defmodule AshBackendDrivenOptimisticUi.MixProject do
       # the README by its repo path. The "./" only makes the map keys differ.
       assets: %{
         "documentation/topics/assets" => "assets",
+        "assets" => "assets",
         "./documentation/topics/assets" => "documentation/topics/assets"
       },
       source_ref: "v#{@version}",
