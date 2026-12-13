@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 — 2026-12-14
+
+- Text and dates can be compared in a rule. `expr(name < "m")` and date comparisons used
+  to fail, because every compared value was turned into a number.
+- A nil value compares the way Ash does: `!=`, `==` and `in` are false when a side is nil,
+  and `<` `>` `<=` `>=` on nil are false and no longer raise.
+- A rule the client cannot run is reported when the resource compiles, not on the first
+  request.
+- Derived sets follow `set_attribute` options (`new?: true`, `set_when_nil?: false`) and
+  attribute defaults.
+- Two resources with the same rule key raise with both names. One used to overwrite the
+  other silently.
+- Docs: a before/after video at the top of the README, and several false statements fixed.
+
 ## 0.1.0 — 2026-11-16
 
 First release.
