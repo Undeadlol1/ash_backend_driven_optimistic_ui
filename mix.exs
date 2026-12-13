@@ -2,7 +2,7 @@ defmodule AshBackendDrivenOptimisticUi.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/Undeadlol1/ash_backend_driven_optimistic_ui"
-  @version "0.1.0"
+  @version "0.1.1"
 
   def project do
     [
