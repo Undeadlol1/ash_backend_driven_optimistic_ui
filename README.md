@@ -1,10 +1,11 @@
 # AshBackendDrivenOptimisticUi
 
 Your app shows a change the moment the user taps, before the server
-answers. You write the rule once, next to your
-[Ash](https://hexdocs.pm/ash) action.
+answers.
 
-![You tap add. The row appears at once. About a second later the server confirms.](documentation/topics/assets/the-idea.svg)
+<video src="assets/before-after.mp4" controls autoplay muted loop playsinline width="400"></video>
+
+## Quick introduction
 
 ```elixir
 optimistic_ui do
@@ -15,6 +16,8 @@ end
 ```
 
 That is the whole rule: a new todo is at the end of the list at once.
+
+![You tap add. The row appears at once. About a second later the server confirms.](documentation/topics/assets/the-idea.svg)
 
 - **No waiting.** The change is on screen before the server answers.
 - **Written once.** The rules live on the server. Change an action and
